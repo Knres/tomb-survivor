@@ -1,6 +1,11 @@
 SECTION "Sistema colisiones", ROM0
 
 system_colisiones_update::
+    ;; Solo colisiona cuando cae, si va subiendo, atravesar desde abajo
+    ld a, [entity_array + E_VY]
+    bit 7, a
+    ret nz
+
     ;; punto situado bajo el pie izquierdo
     ld a, [jugador_y]
     add JUGADOR_ALTO
