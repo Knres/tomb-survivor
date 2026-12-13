@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="Tomb Survivor is a retro Game Boy survival game by Candalabre Studios and collaborators. Play the ROM in your browser with EmulatorJS.">
+    <meta name="author" content="Candalabre Studios">
+    <meta name="copyright" content="Candalabre Studios">
+    <meta name="license" content="Game: MIT. EmulatorJS: GNU GPL v3.0.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Tomb Survivor</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #121714;
+            color: #edf2e8;
+            --panel: #1b221e;
+            --line: #39453d;
+            --muted: #a7b2a5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            margin: 0;
+        }
+
+        body {
+            display: block;
+            overflow: hidden;
+            padding: 0;
+            background: #000;
+            background-image: none;
+        }
+
+        main {
+            display: block;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .screen-frame {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            aspect-ratio: auto;
+            margin: 0;
+            border: 0;
+            box-shadow: none;
+        }
+
+        #rom-loader {
+            position: fixed;
+            z-index: 10;
+            inset: 24px 24px auto;
+            max-width: 560px;
+            margin-inline: auto;
+            padding: 12px 16px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: 0 12px 32px #0008;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        #rom-loader p {
+            margin: 0 0 10px;
+        }
+
+        #rom-file {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="screen-frame" aria-label="Game Boy emulator">
+        <div id="game"></div>
+        </div>
+
+        <section id="rom-loader" aria-label="ROM loader" hidden>
+            <p id="rom-status">Ve a <a href="https://candalabre-studios.itch.io/tomb-survivor" target="_blank" rel="noopener noreferrer">candalabre-studios.itch.io/tomb-survivor</a> y descarga la ROM <code>survive.gb</code>. Después, selecciónala aquí para iniciar el emulador.</p>
+            <input id="rom-file" type="file" accept=".gb,.gbc,.zip">
+        </section>
+
+        <section id="game-information" hidden>
+            <h1>Tomb Survivor</h1>
+            <p>Tomb Survivor is a 2D survival game for the original Game Boy, developed by Candalabre Studios and its collaborators. Survive timed enemy waves and progress through the levels.</p>
+            <dl>
+                <dt>Platform</dt>
+                <dd>Game Boy Classic (DMG-001)</dd>
+                <dt>Genre</dt>
+                <dd>2D survival</dd>
+                <dt>Developer</dt>
+                <dd><a href="https://candalabre-studios.itch.io/" target="_blank" rel="noopener noreferrer">Candalabre Studios</a></dd>
+                <dt>Team members</dt>
+                <dd>Qinrui Chen, Raúl Cervera Soler, Javier Nerja Aguilar, Andrea Gómez Bobes, Ariadna Guillén Hernández, and Niki Gonzalo Dueñas Vásquez</dd>
+                <dt>Game license</dt>
+                <dd><a href="https://github.com/Knres/tomb-survivor/blob/main/LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT License</a></dd>
+                <dt>Web emulator</dt>
+                <dd><a href="https://emulatorjs.org/" target="_blank" rel="noopener noreferrer">EmulatorJS</a>, licensed under <a href="https://github.com/EmulatorJS/EmulatorJS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a></dd>
+                <dt>Keyboard controls</dt>
+                <dd>Left and right arrows change direction; Z jumps; Enter starts or resumes; V pauses; up and down arrows navigate menus.</dd>
+            </dl>
+        </section>
+    </main>
+
+    <script>
+        window.EJS_player = "#game";
+        window.EJS_core = "gb";
+        window.EJS_gameName = "Tomb Survivor";
+        window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+        window.EJS_startOnLoaded = true;
+
+        var romLoader = document.querySelector("#rom-loader");
+        var romStatus = document.querySelector("#rom-status");
+        var romFile = document.querySelector("#rom-file");
+        var isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+
+        if (isHttp) {
+            window.EJS_gameUrl = "survive.gb";
+            romLoader.hidden = true;
+
+            var loader = document.createElement("script");
+
+            loader.src = EJS_pathtodata + "loader.js";
+            document.body.appendChild(loader);
+        } else {
+            romStatus.innerHTML = 'Selecciona la ROM <code>survive.gb</code>. Si no la tienes, descárgala desde <a href="https://candalabre-studios.itch.io/tomb-survivor" target="_blank" rel="noopener noreferrer">itch.io</a>.';
+            romLoader.hidden = false;
+
+            romFile.addEventListener("change", function () {
+                var file = romFile.files[0];
+                if (!file) return;
+
+                var reader = new FileReader();
+
+                reader.addEventListener("load", function () {
+                    window.EJS_gameUrl = reader.result;
+                    romStatus.textContent = file.name + " cargada. Haz clic en el emulador y pulsa ENTER/START.";
+                    romFile.disabled = true;
+                    romLoader.hidden = true;
+
+                    var loader = document.createElement("script");
+                    loader.src = EJS_pathtodata + "loader.js";
+                    document.body.appendChild(loader);
+                }, { once: true });
+
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>

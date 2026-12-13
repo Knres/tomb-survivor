@@ -1,0 +1,5 @@
+Web emulation with EmulatorJS
+https://emulatorjs.org/
+
+License: GNU GPL v3.0
+https://github.com/EmulatorJS/EmulatorJS/blob/main/LICENSE

@@ -4,3 +4,6 @@
 /@Estilo de codigo.md
 /*.sym
 @*.md
+
+/webplay/*.gb
+/*.zip
